@@ -1,0 +1,14 @@
+{
+  "name": "agy-lite",
+  "displayName": "Agy Lite 看板",
+  "version": "0.1.0",
+  "author": "XXXAbit7",
+  "homepage": "https://github.com/XXXAbit7/agy-lite",
+  "repository": "https://github.com/XXXAbit7/agy-lite",
+  "description": "轻量 Antigravity 2.0 侧栏监控插件（全模型 30s 额度、金额、缓存命中与冷却、速度、动态任务进度）+ 界面汉化 + 思考过程流式翻译",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "查看当前会话上下文占用、缓存命中率与费用",
+    "刷新全部模型的 5 小时与周额度状态"
+  ]
+}
