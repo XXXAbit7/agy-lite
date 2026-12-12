@@ -14,6 +14,7 @@
     <img src="https://img.shields.io/badge/license-MIT-F59E0B?style=flat-square" alt="MIT License" />
   </p>
   <p>
+    <a href="#-一句话让-antigravity-自动检查并安装">一句话自动安装</a> ·
     <a href="#核心亮点--highlights">核心亮点</a> ·
     <a href="#整体界面预览--overall-preview">界面预览</a> ·
     <a href="#中文详细指南">中文指南</a> ·
@@ -23,6 +24,34 @@
     <a href="#changelog--版本更新">Changelog</a>
   </p>
 </div>
+
+---
+
+## ⚡ 一句话让 Antigravity 自动检查并安装
+
+直接点击右上角复制，发给 Antigravity 即可自动完成环境检查与安装：
+
+```text
+请帮我检查环境并安装 GitHub 插件 https://github.com/XXXAbit7/agy-lite （适用于 Windows + Antigravity 2.0）。
+注意：不要直接用内置插件命令跳过安装脚本，否则会漏掉本地调试端口配置，导致无法汉化和读取全模型额度。请严格按以下顺序操作：
+
+1. 环境预检：
+   - 确认当前系统为 Windows；若不是 Windows，立即停止并告知我此插件目前仅支持 Windows。
+   - 执行 `node -v` 检查 Node.js 版本（必须 >= 22.5.0，插件依赖内置 node:sqlite，零第三方依赖）。若未安装或版本低于 22.5.0，先暂停安装，用大白话告诉我原因，并询问我是否同意由你执行 `winget install --id OpenJS.NodeJS.LTS -e`（或升级）后再继续。
+2. 获取源码：
+   - 在临时目录 `$env:TEMP\agy-lite-install` 中获取仓库（若该目录已存在请先清理）。
+   - 优先用 `git clone --depth 1 https://github.com/XXXAbit7/agy-lite.git`；如果本机未安装 Git，自动改用 PowerShell 的 `Invoke-WebRequest` 下载 `https://github.com/XXXAbit7/agy-lite/archive/refs/heads/main.zip` 并解压使用。
+3. 说明并执行安装：
+   - 执行安装脚本前，先用一句话向我说明它只做两件事：将插件安装到 `~/.gemini/config/plugins/agy-lite`，并为 Antigravity 快捷方式添加本机调试参数 `--remote-debugging-port=0`（原快捷方式会自动备份，100% 本地无联网，随时可一键还原）。
+   - 随后在源码目录中以无交互方式运行：
+     `powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\install.ps1`
+4. 核验与清理：
+   - 检查 `~/.gemini/config/plugins/agy-lite/plugin.json` 和快捷方式备份 `~/.gemini/antigravity/plugin_data/agy-lite/shortcut-backup.json` 是否生成；如有报错，直接分析原因并帮我处理。
+   - 安装成功后，删除临时目录 `$env:TEMP\agy-lite-install`。
+5. 完成后明确提醒我：
+   - 必须**彻底退出 Antigravity（包括右下角托盘和后台进程）**，再从桌面或开始菜单快捷方式重新打开；
+   - 打开右侧 Agy Lite 看板，确认左上角状态圆点变为绿色即安装成功（若日后想卸载，让我直接找你运行插件目录下的 `scripts\uninstall.ps1` 即可完整还原）。
+```
 
 ---
 
