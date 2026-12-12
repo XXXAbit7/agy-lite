@@ -37,10 +37,9 @@
 
 | 元素 / 图标 | 名称 | 状态与作用说明 |
 | :--- | :--- | :--- |
-| 🟢 / 🟠 圆点 | **CDP 连接状态灯** | **绿色带光晕**：已成功连接 Antigravity 调试端口，界面汉化、思考过程翻译与全模型额度实时生效。<br>**橙色**：尚未连接调试端口（此时仍可正常查看本地任务进度与会话遥测；鼠标悬停可查看未连接原因）。 |
-| `Agy Lite v0.1.0` | **插件标识与版本** | 显示插件名称与当前加载的版本号。 |
-| `界面:中` / `界面:原` | **全界面汉化开关** | 点击一键开启/关闭 Antigravity 2.0 界面纯 DOM 无损汉化（高亮为开启）。自动避开聊天正文、代码块、输入框与文件路径，关闭后无损还原英文原文。 |
-| `思考:双语` / `思考:纯中` / `思考:关` | **思考过程翻译模式** | 三态循环切换：<br>• **思考:双语**：保留英文思考原文并在上方插入中文流式译文框；<br>• **思考:纯中**：隐藏英文原文，仅显示中文译文；<br>• **思考:关**：关闭思考块翻译。<br>翻译时自动保护代码块、文件路径和 URL 不被破坏。 |
+| 🟢 / 🟠 圆点 | **CDP 连接状态灯** | **绿色带光晕**：已成功连接 Antigravity 调试端口，纯本地字典界面汉化与全模型额度实时生效。<br>**橙色**：尚未连接调试端口（此时仍可正常查看本地任务进度与会话遥测；鼠标悬停可查看未连接原因）。 |
+| `Agy Lite v0.2.3` | **插件标识与版本** | 显示插件名称与当前加载的版本号。 |
+| `界面:中` / `界面:原` | **全界面字典汉化开关** | 点击一键开启/关闭 Antigravity 2.0 界面纯本地内置字典无损汉化（零外部网络请求，高亮为开启）。自动避开聊天正文、代码块、输入框与文件路径，关闭后无损还原英文原文。 |
 | `¥` / `$` | **币种切换按钮** | 一键在人民币（`CNY`）与美元（`USD`）之间切换所有金额卡片的显示币种。 |
 | `刷新` | **立即刷新额度** | 手动触发一次全模型 5 小时与周额度拉取，并重置自动刷新倒计时。 |
 | `设置` | **设置抽屉开关** | 展开或收起下方的「监控与阈值设置」面板（展开时按钮呈蓝色激活态）。 |
@@ -58,7 +57,7 @@
 | **缓存冷却基线（分）** | `5` | `1 – 60` | Prompt Cache 热度冷却倒计时总时长基准（用于估算热缓存剩余有效窗口）。 |
 | **美元兑人民币汇率** | `7.25` | `1 – 20` | 币种切换为 `¥` 时，将标准美元单价估算结果换算为人民币的参考汇率。 |
 | **全局常驻侧栏（含默认首页）** | `开启` | 开关 | 启用后在默认首页补回侧栏快捷入口，并尽量在切换对话时保持侧栏展开。 |
-| **左侧进行中对话高亮** | `开启` | 开关 | 在左侧对话列表中对当前打开的对话（蓝色高亮）、后台运行中的对话（翠绿脉冲高亮）以及当前打开且运行中的对话（蓝绿渐变脉冲高亮）进行视觉区分。 |
+| **左侧进行中对话高亮** | `开启` | 开关 | 在左侧对话列表中对当前打开的静态对话（蓝色高亮）以及运行中的对话（与动态任务进度一致的 Google 四色向右流动渐变与波浪呼吸效果，当前打开且运行中时色泽更饱满）进行视觉区分。 |
 
 ---
 
@@ -177,10 +176,9 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "$HOME\.gemini\config\plugin
 
 | Icon / Control | Name | Function & States |
 | :--- | :--- | :--- |
-| 🟢 / 🟠 Dot | **CDP Connection Indicator** | **Green (glowing)**: Connected to Antigravity's local debug port; UI localization, thought translation, and all-model quota polling are active.<br>**Amber**: Not connected (local task progress and session telemetry still work; hover for details). |
-| `Agy Lite v0.1.0` | **Brand & Version** | Displays the plugin name and installed version. |
-| `界面:中` / `界面:原` | **UI Localization Toggle** | One-click toggle for non-destructive DOM Chinese UI localization (highlighted when enabled). Automatically skips chat responses, code blocks, inputs, and file paths. |
-| `思考:双语` / `思考:纯中` / `思考:关` | **Thought Translation Mode** | Cycles through 3 modes:<br>• **Bilingual (`双语`)**: Prepends streaming Chinese translation above the original thought;<br>• **Chinese Only (`纯中`)**: Hides original text and shows translated text only;<br>• **Off (`关`)**: Disables thought translation.<br>Automatically masks code blocks, file paths, and URLs before translating. |
+| 🟢 / 🟠 Dot | **CDP Connection Indicator** | **Green (glowing)**: Connected to Antigravity's local debug port; built-in local dictionary UI localization and all-model quota polling are active.<br>**Amber**: Not connected (local task progress and session telemetry still work; hover for details). |
+| `Agy Lite v0.2.3` | **Brand & Version** | Displays the plugin name and installed version. |
+| `界面:中` / `界面:原` | **UI Localization Toggle** | One-click toggle for non-destructive built-in local dictionary Chinese UI localization (zero external network calls; highlighted when enabled). Automatically skips chat responses, code blocks, inputs, and file paths. |
 | `¥` / `$` | **Currency Toggle** | Switches all cost metrics between `CNY (¥)` and `USD ($)` instantly. |
 | `刷新` | **Refresh Quotas** | Triggers an immediate all-model 5h & weekly quota refresh and resets the countdown timer. |
 | `设置` | **Settings Drawer Toggle** | Expands or collapses the "Monitoring & Threshold Settings" drawer. |
@@ -198,7 +196,7 @@ All settings are atomically persisted to `~/.gemini/antigravity/plugin_data/agy-
 | **Cache Cooldown Baseline (min)** | `5` | `1 – 60` | TTL window used for the prompt-cache warmth cooldown bar. |
 | **USD to CNY Exchange Rate** | `7.25` | `1 – 20` | Conversion rate applied when displaying estimated costs in `¥`. |
 | **Global Persistent Sidebar** | `On` | Checkbox | Adds a quick-open sidebar button on the default home screen and helps keep the side pane open across routes. |
-| **Left Sidebar Active/Running Highlight** | `On` | Checkbox | Highlights the active conversation (blue accent), background running conversations (pulsing emerald), and active-and-running conversations (pulsing blue-emerald gradient) in the left sidebar. |
+| **Left Sidebar Active/Running Highlight** | `On` | Checkbox | Highlights the static active conversation (blue accent) and running conversations (Google 4-color left-to-right flowing gradient & wave breathing animation matching Dynamic Task Progress, with stronger emphasis when active and running) in the left sidebar. |
 
 ---
 

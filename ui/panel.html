@@ -237,8 +237,7 @@
         <span id="verText" class="sub">v0.1.0</span>
       </div>
       <div class="toolbar">
-        <button id="btnUiI18n" class="pill-btn" type="button" title="开关全部界面汉化">界面汉化</button>
-        <button id="btnThink" class="pill-btn" type="button" title="切换思考过程翻译：双语 / 纯中文 / 关闭">思考:双语</button>
+        <button id="btnUiI18n" class="pill-btn" type="button" title="开关界面字典汉化">界面汉化</button>
         <button id="btnCurrency" class="pill-btn" type="button" title="切换人民币/美元">¥</button>
         <button id="btnRefresh" class="pill-btn" type="button" title="立即刷新全模型额度">刷新</button>
         <button id="btnSettings" class="pill-btn" type="button" title="展开设置">设置</button>
@@ -475,7 +474,9 @@
       }
 
       let state = null;
-      let selectedConvId = (window.sidecar && window.sidecar.conversationId) || new URLSearchParams(location.search).get('conversationId') || '';
+      let userPinnedConvId = false;
+      let lastHostConvId = (window.sidecar && window.sidecar.conversationId) || new URLSearchParams(location.search).get('conversationId') || '';
+      let selectedConvId = lastHostConvId;
       let nextQuotaRefreshAt = Date.now() + 30000;
       let fetching = false;
 
@@ -528,18 +529,12 @@
         $('verText').textContent = `v${data.version || '0.1.0'}`;
         const dot = $('cdpDot');
         dot.className = data.cdp?.connected ? 'dot ok' : 'dot';
-        dot.title = data.cdp?.connected ? 'CDP 已连接：汉化/思考翻译/全模型额度实时生效' : (data.cdp?.lastError || 'CDP 未连接');
+        dot.title = data.cdp?.connected ? 'CDP 已连接：界面汉化与全模型额度实时生效' : (data.cdp?.lastError || 'CDP 未连接');
         $('cdpHint').textContent = data.cdp?.connected ? 'CDP 已连接' : 'CDP 未连接';
 
         const uiBtn = $('btnUiI18n');
         uiBtn.classList.toggle('active', Boolean(s.uiTranslate));
         uiBtn.textContent = s.uiTranslate ? '界面:中' : '界面:原';
-
-        const thinkBtn = $('btnThink');
-        thinkBtn.classList.toggle('active', Boolean(s.thinkingTranslate));
-        thinkBtn.textContent = !s.thinkingTranslate
-          ? '思考:关'
-          : (s.thinkingMode === 'replace' ? '思考:纯中' : '思考:双语');
 
         $('btnCurrency').textContent = s.currency === 'USD' ? '$' : '¥';
 
@@ -629,7 +624,7 @@
 
         const sel = $('convSelect');
         const list = data.recentConversations || [];
-        const sig = list.map(c => c.id + c.title).join('|') + '::' + (data.conversationId || '');
+        const sig = list.map(c => `${c.id}:${c.running ? 1 : 0}:${c.title}`).join('|') + '::' + (data.conversationId || '');
         if (sel.dataset.sig !== sig) {
           sel.dataset.sig = sig;
           sel.textContent = '';
@@ -802,6 +797,14 @@
         if (fetching) return;
         fetching = true;
         try {
+          const hostConvId = (window.sidecar && window.sidecar.conversationId) || '';
+          if (hostConvId && hostConvId !== lastHostConvId) {
+            lastHostConvId = hostConvId;
+            userPinnedConvId = false;
+            selectedConvId = hostConvId;
+          } else if (!userPinnedConvId && hostConvId) {
+            selectedConvId = hostConvId;
+          }
           const q = selectedConvId ? `?conversationId=${encodeURIComponent(selectedConvId)}` : '';
           const resp = await apiFetch(`/api/snapshot${q}`, { method: 'GET' });
           if (!resp.ok) return;
@@ -866,15 +869,11 @@
       renderSegmentedBar($('cacheCoolBar'), 0, 'idle');
 
       $('btnUiI18n').addEventListener('click', () => {
+        if (!state) return;
         patchSettings({ uiTranslate: !state?.settings?.uiTranslate });
       });
-      $('btnThink').addEventListener('click', () => {
-        const s = state?.settings || {};
-        if (!s.thinkingTranslate) patchSettings({ thinkingTranslate: true, thinkingMode: 'bilingual' });
-        else if (s.thinkingMode === 'bilingual') patchSettings({ thinkingTranslate: true, thinkingMode: 'replace' });
-        else patchSettings({ thinkingTranslate: false });
-      });
       $('btnCurrency').addEventListener('click', () => {
+        if (!state) return;
         const next = state?.settings?.currency === 'USD' ? 'CNY' : 'USD';
         patchSettings({ currency: next });
       });
@@ -885,6 +884,7 @@
       });
       $('convSelect').addEventListener('change', ev => {
         selectedConvId = ev.target.value;
+        userPinnedConvId = true;
         void loadSnapshot();
       });
 

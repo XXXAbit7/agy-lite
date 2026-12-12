@@ -6,7 +6,6 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createCdpBridge } from '../../lib/cdp-bridge.mjs';
 import { createTelemetryReader } from '../../lib/session-telemetry.mjs';
 import { createSettingsStore, getAppDataDir, getPluginDataDir } from '../../lib/settings.mjs';
-import { createTranslator } from '../../lib/translator.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const PLUGIN_ROOT = join(__dirname, '..', '..');
@@ -36,11 +35,9 @@ export async function startServer({ devPort = 0 } = {}) {
   const appDataDir = getAppDataDir();
   const dataDir = getPluginDataDir();
   const settingsStore = createSettingsStore(dataDir);
-  const translator = createTranslator(dataDir);
   const telemetry = createTelemetryReader(appDataDir);
   const cdp = createCdpBridge({
     settingsStore,
-    translator,
     getRunningConversationIds: () => telemetry.getRunningConversationIds()
   });
 
@@ -79,11 +76,6 @@ export async function startServer({ devPort = 0 } = {}) {
     return { quota, cdp: cdp.status() };
   };
 
-  const handleTranslate = async (data = {}) => {
-    const text = String(data.text || '');
-    return translator.translate(text);
-  };
-
   // Official Antigravity Sidecar runtime mode
   const inSidecarEnv = Boolean(
     process.env.ANTIGRAVITY_LS_ADDRESS &&
@@ -100,7 +92,6 @@ export async function startServer({ devPort = 0 } = {}) {
       app.api('/api/snapshot', handleSnapshot, 'GET');
       app.api('/api/settings', handleUpdateSettings, 'POST');
       app.api('/api/quota/refresh', handleRefreshQuota, 'POST');
-      app.api('/api/translate', handleTranslate, 'POST');
       await app.run();
       return {
         close: async () => {
@@ -139,7 +130,6 @@ export async function startServer({ devPort = 0 } = {}) {
         let out;
         if (url.pathname === '/api/settings') out = await handleUpdateSettings(payload);
         else if (url.pathname === '/api/quota/refresh') out = await handleRefreshQuota();
-        else if (url.pathname === '/api/translate') out = await handleTranslate(payload);
         else {
           res.writeHead(404, { 'Content-Type': 'application/json' });
           res.end(JSON.stringify({ error: 'Not found' }));
