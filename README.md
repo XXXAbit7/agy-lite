@@ -58,6 +58,7 @@
 | **缓存冷却基线（分）** | `5` | `1 – 60` | Prompt Cache 热度冷却倒计时总时长基准（用于估算热缓存剩余有效窗口）。 |
 | **美元兑人民币汇率** | `7.25` | `1 – 20` | 币种切换为 `¥` 时，将标准美元单价估算结果换算为人民币的参考汇率。 |
 | **全局常驻侧栏（含默认首页）** | `开启` | 开关 | 启用后在默认首页补回侧栏快捷入口，并尽量在切换对话时保持侧栏展开。 |
+| **左侧进行中对话高亮** | `开启` | 开关 | 在左侧对话列表中对当前打开的对话（蓝色高亮）、后台运行中的对话（翠绿脉冲高亮）以及当前打开且运行中的对话（蓝绿渐变脉冲高亮）进行视觉区分。 |
 
 ---
 
@@ -197,6 +198,7 @@ All settings are atomically persisted to `~/.gemini/antigravity/plugin_data/agy-
 | **Cache Cooldown Baseline (min)** | `5` | `1 – 60` | TTL window used for the prompt-cache warmth cooldown bar. |
 | **USD to CNY Exchange Rate** | `7.25` | `1 – 20` | Conversion rate applied when displaying estimated costs in `¥`. |
 | **Global Persistent Sidebar** | `On` | Checkbox | Adds a quick-open sidebar button on the default home screen and helps keep the side pane open across routes. |
+| **Left Sidebar Active/Running Highlight** | `On` | Checkbox | Highlights the active conversation (blue accent), background running conversations (pulsing emerald), and active-and-running conversations (pulsing blue-emerald gradient) in the left sidebar. |
 
 ---
 

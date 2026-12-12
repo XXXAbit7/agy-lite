@@ -38,7 +38,11 @@ export async function startServer({ devPort = 0 } = {}) {
   const settingsStore = createSettingsStore(dataDir);
   const translator = createTranslator(dataDir);
   const telemetry = createTelemetryReader(appDataDir);
-  const cdp = createCdpBridge({ settingsStore, translator });
+  const cdp = createCdpBridge({
+    settingsStore,
+    translator,
+    getRunningConversationIds: () => telemetry.getRunningConversationIds()
+  });
 
   cdp.start();
 
@@ -48,6 +52,9 @@ export async function startServer({ devPort = 0 } = {}) {
     const settings = settingsStore.get();
     const convId = String(params.conversationId || '').trim();
     const snap = telemetry.getSnapshot(convId, settings);
+    if (settings.highlightActiveConversation) {
+      void cdp.syncRunningConversations();
+    }
     return {
       version: VERSION,
       settings,

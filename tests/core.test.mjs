@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { estimateStepCostUsd, formatMoney, getModelSpec } from '../lib/pricing.mjs';
 import { buildTaskProgress, parseTaskMarkdown, parseUpdateStepsFromTranscript } from '../lib/progress.mjs';
-import { analyzeTranscriptSteps } from '../lib/session-telemetry.mjs';
+import { analyzeTranscriptSteps, extractRunningConversationIds } from '../lib/session-telemetry.mjs';
 import { createSettingsStore, DEFAULT_SETTINGS } from '../lib/settings.mjs';
 import { maskTechnicalText, unmaskTechnicalText } from '../lib/translator.mjs';
 import { normalizeQuotaResponse } from '../lib/cdp-bridge.mjs';
@@ -157,15 +157,34 @@ test('settings store persists and clamps settings safely', () => {
   try {
     const store = createSettingsStore(dir);
     assert.equal(store.get().quotaPollSeconds, DEFAULT_SETTINGS.quotaPollSeconds);
-    const updated = store.set({ quotaPollSeconds: 5, currency: 'USD', thinkingMode: 'replace' });
+    assert.equal(store.get().highlightActiveConversation, true);
+    const updated = store.set({
+      quotaPollSeconds: 5,
+      currency: 'USD',
+      thinkingMode: 'replace',
+      highlightActiveConversation: false
+    });
     assert.equal(updated.quotaPollSeconds, 15); // clamped
     assert.equal(updated.currency, 'USD');
     assert.equal(updated.thinkingMode, 'replace');
+    assert.equal(updated.highlightActiveConversation, false);
 
     const reloaded = createSettingsStore(dir);
     assert.equal(reloaded.get().currency, 'USD');
     assert.equal(reloaded.get().thinkingMode, 'replace');
+    assert.equal(reloaded.get().highlightActiveConversation, false);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test('extractRunningConversationIds resolves active top-level and subagent parents while ignoring killed rows', () => {
+  const ids = extractRunningConversationIds([
+    { conversation_id: 'conv-idle', status: 'CASCADE_RUN_STATUS_IDLE', not_fully_idle: 0, parent_conversation_id: '', killed: 0 },
+    { conversation_id: 'conv-running', status: 'CASCADE_RUN_STATUS_RUNNING', not_fully_idle: 1, parent_conversation_id: '', killed: 0 },
+    { conversation_id: 'conv-killed', status: 'CASCADE_RUN_STATUS_RUNNING', not_fully_idle: 1, parent_conversation_id: '', killed: 1 },
+    { conversation_id: 'conv-parent', status: 'CASCADE_RUN_STATUS_IDLE', not_fully_idle: 0, parent_conversation_id: '', killed: 0 },
+    { conversation_id: 'conv-child', status: 'CASCADE_RUN_STATUS_RUNNING', not_fully_idle: 1, parent_conversation_id: 'conv-parent', killed: 0 }
+  ]);
+  assert.deepEqual(ids, ['conv-child', 'conv-parent', 'conv-running']);
 });
