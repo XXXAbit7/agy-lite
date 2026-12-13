@@ -64,7 +64,7 @@
   1. **⚡ 动态任务进度**：合并解析 `update_steps`、`task.md` 与工具阶段，Google 四色流光 24 格进度条 + 任务卡住超时红色告警。
   2. **💰 会话遥测与金额**：上下文窗口占用与 `/compact` 预警、Prompt Cache 单步/累计命中率与热缓存冷却倒计时、掉缓存告警、吐字速率（`tok/s`）、单步/本会话/今日/近 7 日费用估算（支持 `¥` / `$` 秒切）。
   3. **🤖 全部模型额度**：默认每 30 秒自动刷新全部模型池的 **5 小时额度**与**周额度**，精确显示重置倒计时与低额度标红预警。
-- **深浅主题自适应 & 全局常驻**：无缝同步 Antigravity 2.0 宿主的深色/浅色配色变量，并在默认首页补回「看板侧栏」快捷入口。
+- **深浅主题自适应 & 按需手动打开**：无缝同步 Antigravity 2.0 宿主的深色/浅色配色变量，不自动弹出或强行展开侧栏，按需手动点击右上角侧栏图标打开即可。
 
 ---
 
@@ -98,7 +98,7 @@
 | 元素 / 图标 | 名称 | 状态与作用说明 |
 | :--- | :--- | :--- |
 | 🟢 / 🟠 圆点 | **CDP 连接状态灯** | **绿色带光晕**：已连接本地调试端口，纯本地界面汉化、左侧对话高亮与全模型额度实时生效。<br>**橙色**：尚未连接调试端口（此时本地任务进度与会话遥测仍正常工作；悬停可查看诊断原因）。 |
-| `Agy Lite v0.2.3` | **插件标识与版本** | 显示插件名称与当前加载的版本号。 |
+| `Agy Lite v0.2.4` | **插件标识与版本** | 显示插件名称与当前加载的版本号。 |
 | `界面:中` / `界面:原` | **全界面字典汉化开关** | 点击一键开启/关闭纯本地内置字典界面汉化（高亮为开启）。零外部请求，自动避开聊天正文、代码块、输入框与文件路径，关闭后无损还原英文原文。 |
 | `¥` / `$` | **币种切换按钮** | 一键在人民币（`CNY`）与美元（`USD`）之间切换所有金额卡片的显示币种。 |
 | `刷新` | **立即刷新额度** | 手动触发一次全模型 5 小时与周额度拉取，并重置自动刷新倒计时。 |
@@ -116,7 +116,6 @@
 | **任务卡住超时提醒（分）** | `5` | `1 – 60` | 任务处于运行态但超过该分钟数无新进展时，进度条切为红色并弹出停滞告警，提示检查审批或超时。 |
 | **缓存冷却基线（分）** | `5` | `1 – 60` | Prompt Cache 热度冷却倒计时总时长基准（用于估算热缓存剩余有效窗口）。 |
 | **美元兑人民币汇率** | `7.25` | `1 – 20` | 币种切换为 `¥` 时，将官方美元单价估算结果换算为人民币的汇率。 |
-| **全局常驻侧栏（含默认首页）** | `开启` | 开关 | 启用后在默认首页标题栏补回「看板侧栏」入口，并在切换对话时自动保持侧栏展开（手动关闭后会尊重用户操作）。 |
 | **左侧进行中对话高亮** | `开启` | 开关 | 在左侧对话列表区分当前静态对话（蓝色高亮）与运行中对话（Google 四色流光渐变与呼吸光晕）。 |
 
 ---
@@ -300,7 +299,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "$HOME\.gemini\config\plugin
 | Icon / Control | Name | Function & States |
 | :--- | :--- | :--- |
 | 🟢 / 🟠 Dot | **CDP Connection Indicator** | **Green (glowing)**: Connected to Antigravity's local loopback debug port; local UI dictionary, sidebar highlight, and all-model quota polling are active.<br>**Amber**: Not connected (local task progress and session telemetry still work; hover for diagnostic details). |
-| `Agy Lite v0.2.3` | **Brand & Version** | Displays the plugin name and active version. |
+| `Agy Lite v0.2.4` | **Brand & Version** | Displays the plugin name and active version. |
 | `界面:中` / `界面:原` | **Pure-Local UI Localization** | One-click toggle for non-destructive built-in dictionary Chinese localization (zero external network calls; highlighted when active). Automatically skips chat text, code blocks, inputs, and file paths. |
 | `¥` / `$` | **Currency Toggle** | Instantly switches all cost displays between `CNY (¥)` and `USD ($)`. |
 | `刷新` | **Refresh Quotas** | Triggers an immediate refresh of all-model 5-hour & weekly quotas and resets the countdown timer. |
@@ -318,7 +317,6 @@ All settings are atomically persisted to `~/.gemini/antigravity/plugin_data/agy-
 | **Stuck-Task Alert Timeout (min)** | `5` | `1 – 60` | Turns the progress bar red and shows a stuck-task banner if a running conversation produces no progress past this threshold. |
 | **Cache Cooldown Baseline (min)** | `5` | `1 – 60` | TTL window used for the prompt-cache warmth cooldown bar. |
 | **USD to CNY Exchange Rate** | `7.25` | `1 – 20` | Conversion rate applied when displaying estimated costs in `¥`. |
-| **Global Persistent Sidebar** | `On` | Checkbox | Adds a quick-open sidebar button on the home screen and keeps the side pane open across conversation navigation. |
 | **Left Sidebar Active/Running Highlight** | `On` | Checkbox | Visually distinguishes the active idle conversation (blue accent) and running conversations (Google 4-color flowing gradient & breathing glow) in the left sidebar. |
 
 ---
@@ -409,6 +407,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "$HOME\.gemini\config\plugin
 
 ## Changelog / 版本更新
 
+- **v0.2.4**
+  - Removed automatic sidebar opening (`keepSidebarGlobal` / home quick-open button) so the dashboard only opens manually on demand.
 - **v0.2.3**
   - Upgraded to **100% pure-local UI dictionary** (582 exact entries + 82 regex rules) and removed online thought-translation (`lib/translator.mjs`) for zero external network calls.
   - Unified running visual language across the dashboard and left sidebar with **Google 4-color flowing gradient & wave breathing animations**.

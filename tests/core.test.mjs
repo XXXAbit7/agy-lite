@@ -258,7 +258,9 @@ test('dom-i18n translates verified UI phrases locally, skips non-UI text, restor
   vm.runInNewContext(domCode, sandbox);
   while (rafQueue.length) rafQueue.shift()();
 
-  assert.equal(sandbox.__agyLiteHost.version, '0.6.1');
+  assert.equal(sandbox.__agyLiteHost.version, '0.6.2');
+  assert.equal('openAgyLitePane' in sandbox.__agyLiteHost, false);
+  assert.equal(body.querySelectorAll('#agylite-home-aux-btn').length, 0);
   for (let i = 0; i < cases.length; i++) {
     assert.equal(nodes[i].nodeValue, cases[i][1]);
   }
@@ -345,7 +347,7 @@ test('settings store persists, clamps, and strips legacy thinking keys safely', 
     assert.equal(updated.currency, 'USD');
     assert.equal(updated.highlightActiveConversation, false);
 
-    // Simulate legacy settings.json with removed thinkingTranslate / thinkingMode keys
+    // Simulate legacy settings.json with removed thinkingTranslate / thinkingMode / keepSidebarGlobal keys
     writeFileSync(
       join(dir, 'settings.json'),
       JSON.stringify({
@@ -353,6 +355,7 @@ test('settings store persists, clamps, and strips legacy thinking keys safely', 
         currency: 'USD',
         thinkingTranslate: true,
         thinkingMode: 'replace',
+        keepSidebarGlobal: true,
         highlightActiveConversation: false
       }),
       'utf8'
@@ -363,10 +366,12 @@ test('settings store persists, clamps, and strips legacy thinking keys safely', 
     assert.equal(reloaded.get().highlightActiveConversation, false);
     assert.equal('thinkingTranslate' in reloaded.get(), false);
     assert.equal('thinkingMode' in reloaded.get(), false);
+    assert.equal('keepSidebarGlobal' in reloaded.get(), false);
 
     const onDisk = JSON.parse(readFileSync(join(dir, 'settings.json'), 'utf8'));
     assert.equal('thinkingTranslate' in onDisk, false);
     assert.equal('thinkingMode' in onDisk, false);
+    assert.equal('keepSidebarGlobal' in onDisk, false);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
